@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["mcp[cli]>=1.0.0"]
+# dependencies = ["mcp[cli]>=1.0.0,<2"]
 # ///
 """
 Threat Intelligence MCP Server
