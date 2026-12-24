@@ -67,7 +67,10 @@ def test_a_saved_user_history_names_every_url_and_author(monkeypatch, tmp_path):
     _get, _calls = _get_factory()
     real = ra.user_history
     monkeypatch.setattr(cli.ra, "user_history", lambda name, **kw: real(name, _get=_get, **kw))
-    monkeypatch.setattr(cli, "resolve_case_dir", lambda case: (case, tmp_path))
+    # This file ships in two repos whose commands resolve the case folder by
+    # different names; each patch is a no-op in the other.
+    monkeypatch.setattr(cli, "resolve_case_dir", lambda case: (case, tmp_path), raising=False)
+    monkeypatch.setattr(cli, "collector_gate", lambda tool, case: tmp_path, raising=False)
     monkeypatch.setattr(sys, "argv", ["reddit-arctic.py", "user", "someone", "--case", "c"])
     assert cli.main() == 0
     [tsv] = tmp_path.rglob("urls.tsv")
