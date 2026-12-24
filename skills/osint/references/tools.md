@@ -376,7 +376,7 @@ Missing binaries: `bash scripts/setup-tools.sh --only <name>`.
 | + post media | `capture-evidence.sh ... --social` | yt-dlp / gallery-dl / auto-archiver (`AUTO_ARCHIVER_CONFIG`); additive |
 | + ArchiveBox copy | `capture-evidence.sh ... --archivebox` | `ARCHIVEBOX_URL`, `ARCHIVEBOX_API_KEY`; additive |
 | Monitor a page | `python3 scripts/watch.py add <url> --case C`, `watch.py poll --capture` | local diff, or changedetection.io (`CHANGEDETECTION_URL`) |
-| Reddit history | `python3 scripts/reddit-arctic.py user <name> --case C` | Arctic Shift, PullPush, RSS (keyless) |
+| Reddit history | `python3 scripts/reddit-arctic.py user <name> --case C` | Arctic Shift only (keyless) |
 
 Wayback / archive.today submission is not part of capture (local-only mode). Wayback CDX
 may be read for research; anything cited still goes through `capture-evidence.sh`.

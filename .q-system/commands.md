@@ -265,7 +265,7 @@ Any account found via platform collection is T3 (hypothesis only) until crosslin
 
 **Reddit:** `/q-osint reddit [username]`
 - Pull post/comment history: `python3 skills/osint/scripts/reddit-arctic.py user <username> --case <case>`
-  (Arctic Shift archive, then PullPush, then Reddit RSS; also MCP `osint-infra` tool `reddit_user_history`).
+  (Arctic Shift archive, the only Reddit source; also MCP `osint-infra` tool `reddit_user_history`).
   Do NOT use reddit.com JSON: it returns 403 from servers. Arctic Shift also keeps deleted posts.
 - Map active subreddits and topics
 - Identify behavioral patterns, posting times

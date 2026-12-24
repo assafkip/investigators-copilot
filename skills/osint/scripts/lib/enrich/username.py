@@ -94,7 +94,7 @@ def _curated_verdict(detector: tuple, status: int, body: str):
 
 
 def _reddit_verdict(username: str):
-    """Public activity in the Arctic Shift archive (falls back to PullPush, RSS)."""
+    """Public activity in the Arctic Shift archive (the only Reddit source)."""
     try:
         hist = reddit_arctic_module().user_history(username, max_items=5, timeout=int(SITE_TIMEOUT) + 4)
     except Exception:

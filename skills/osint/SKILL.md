@@ -95,7 +95,7 @@ Each script validates env vars, exits with descriptive error + URL to get the ke
 - `osint-tool.py --list` | `osint-tool.py <slug> <query> [--mode M] [--json] [--case <case>|--save]` -- 54 adapters (infra, records, sanctions, crypto, identity, reputation). Table: `references/tools.md` "Enrichment adapters". Same adapters via MCP `osint-infra` tools `enrich` / `enrich_providers`.
 - `identity-sweep.py <handle|email|phone> [--case <case>] [--only a,b] [--skip a,b]` -- every ready identity adapter on one value, merged, T3. Shortcut: `identity-lookup.sh sweep <value> [case]`.
 - `identity-lookup.sh keybase|github|mastodon|leakcheck <query>` -- keyless single lookups.
-- `reddit-arctic.py user|sub|thread <x> [--case <case>]` -- Reddit history: Arctic Shift, then PullPush, then RSS (reddit.com JSON 403s from servers).
+- `reddit-arctic.py user|sub|thread <x> [--case <case>]` -- Reddit history: Arctic Shift only (reddit.com JSON 403s from servers).
 - `install-pp.sh list|install|run <name> --case C -- <args>` -- printing-press public-records CLIs (SEC EDGAR, Form D, Companies House, FEC, LDA, FAA, EU tenders) for `/q-corp`.
 - `ioc-reputation.py extracted/<doc>/iocs.json [--sources ...] [--out rep.csv]` -- reputation leads for extracted indicators (T3; exposes indicators to providers).
 

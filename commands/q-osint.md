@@ -8,7 +8,7 @@ Supported platforms: linkedin, instagram, facebook, reddit, x, tiktok, youtube, 
 
 Additional tools beyond the OSINT skill scripts:
 - Telegram: `tgspyder <target> --members --chats` or `tgspyder --user <username>`
-- Reddit: `python3 skills/osint/scripts/reddit-arctic.py user <username> --case <case>` (Arctic Shift, then PullPush, then Reddit RSS; reddit.com JSON returns 403 from servers, do not use it)
+- Reddit: `python3 skills/osint/scripts/reddit-arctic.py user <username> --case <case>` (Arctic Shift only; reddit.com JSON returns 403 from servers, do not use it)
 - Username search: `maigret <username> --json investigations/<case>/investigation/evidence/maigret-<username>.json`
 - Google/Email: `ghunt email <address> --json investigations/<case>/investigation/evidence/ghunt-<address>.json`
 - Identity sweep (username / email / phone): `python3 skills/osint/scripts/identity-sweep.py <value> --case <case>` -- every ready identity adapter (incl. maigret, sherlock, holehe, ghunt when installed), merged, all T3. Shortcut: `bash skills/osint/scripts/identity-lookup.sh sweep <value> <case>`
