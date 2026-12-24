@@ -2,6 +2,7 @@
 import importlib.util
 import shutil
 import sys
+import urllib.parse
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,19 @@ sys.path.insert(0, str(LIB))
 import reddit_arctic as ra  # noqa: E402
 
 
+# No `permalink`: the archive's documented field list has none.
+ROWS = {
+    "posts": {"id": "p1", "title": "t", "selftext": "", "author": "someone", "score": 4,
+              "subreddit": "OSINT", "created_utc": 1700000000, "num_comments": 2,
+              "url": "https://example.com/elsewhere"},
+    "comments": {"id": "c1", "body": "a reply", "author": "someone", "score": 7,
+                 "subreddit": "OSINT", "created_utc": 1700000001, "link_id": "t3_p9",
+                 "parent_id": "t3_p9"},
+}
+POST_URL = "https://www.reddit.com/r/OSINT/comments/p1/"
+REPLY_URL = "https://www.reddit.com/r/OSINT/comments/p9/_/c1/"
+
+
 def _get_factory(down=False):
     calls = []
 
@@ -18,8 +32,14 @@ def _get_factory(down=False):
         calls.append(url)
         if down:
             raise OSError("HTTP 500")
-        return {"data": [{"id": "p1", "title": "t", "author": "someone", "subreddit": "OSINT",
-                          "created_utc": 1700000000, "permalink": "/r/OSINT/comments/p1/t/"}]}
+        # Only the fields the URL asks for come back, as from the real archive. A
+        # fake that returned whole rows hid a reader that asked for no author, no
+        # score and no link, so a saved history had an empty urls.tsv (2026-12-24).
+        parts = urllib.parse.urlsplit(url)
+        row = ROWS["posts" if "/posts/" in parts.path else "comments"]
+        asked = dict(urllib.parse.parse_qsl(parts.query)).get("fields")
+        keep = asked.split(",") if asked else list(row)
+        return {"data": [{k: row[k] for k in keep if k in row}]}
     return _get, calls
 
 
@@ -35,7 +55,25 @@ def test_user_history_asks_arctic_and_keeps_one_shape():
     assert out["mirror"] == "arctic"
     assert all("arctic-shift" in c and "author=someone" in c for c in calls)
     assert out["posts"][0]["author"] == "someone"
-    assert out["posts"][0]["url"] == "https://www.reddit.com/r/OSINT/comments/p1/t/"
+    assert out["posts"][0]["url"] == POST_URL
+    assert (out["comments"][0]["url"], out["comments"][0]["score"]) == (REPLY_URL, 7)
+
+
+def test_a_saved_user_history_names_every_url_and_author(monkeypatch, tmp_path):
+    """The evidence file, through the real command. It exited 0 and wrote none."""
+    spec = importlib.util.spec_from_file_location("reddit_cli", LIB.parent / "reddit-arctic.py")
+    cli = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cli)
+    _get, _calls = _get_factory()
+    real = ra.user_history
+    monkeypatch.setattr(cli.ra, "user_history", lambda name, **kw: real(name, _get=_get, **kw))
+    monkeypatch.setattr(cli, "resolve_case_dir", lambda case: (case, tmp_path))
+    monkeypatch.setattr(sys, "argv", ["reddit-arctic.py", "user", "someone", "--case", "c"])
+    assert cli.main() == 0
+    [tsv] = tmp_path.rglob("urls.tsv")
+    rows = [line.split("\t") for line in tsv.read_text().splitlines()]
+    assert [r[0] for r in rows] == [POST_URL, REPLY_URL]
+    assert {r[3] for r in rows} == {"someone"}
 
 
 def test_arctic_down_raises_and_asks_nobody_else():
