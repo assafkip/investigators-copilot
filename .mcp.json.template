@@ -29,12 +29,6 @@
         "PERPLEXITY_API_KEY": "${PERPLEXITY_API_KEY}"
       }
     },
-    "reddit": {
-      "command": "uvx",
-      "args": [
-        "reddit-no-auth-mcp-server"
-      ]
-    },
     "apify": {
       "command": "npx",
       "args": [

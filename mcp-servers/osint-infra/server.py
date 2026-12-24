@@ -8,7 +8,7 @@ Tools:
   - wayback_snapshots: List archived snapshots of a URL from the Wayback Machine
   - wayback_fetch: Fetch the content of a specific Wayback Machine snapshot
   - enrich_providers / enrich: every adapter in skills/osint/scripts/lib/enrich
-  - reddit_user_history / reddit_subreddit_recent: keyless Reddit reads (Arctic Shift, PullPush, RSS)
+  - reddit_user_history / reddit_subreddit_recent: keyless Reddit reads (Arctic Shift)
 """
 
 import asyncio
@@ -228,7 +228,7 @@ async def wayback_fetch(url: str, timestamp: str = "") -> str:
 
 
 # ---------------------------------------------------------------------------
-# Reddit (keyless): Arctic Shift -> PullPush -> Reddit RSS
+# Reddit (keyless): Arctic Shift, through the shared tool
 # Shared library lives in skills/osint/scripts/lib so the CLI
 # (reddit-arctic.py) and this server cannot drift apart.
 # ---------------------------------------------------------------------------
@@ -243,9 +243,9 @@ if str(_LIB) not in _sys.path:
 
 @mcp.tool()
 async def reddit_user_history(username: str, max_items: int = 100) -> str:
-    """Posts and comments by one Reddit user (T3). Arctic Shift, then PullPush, then RSS.
+    """Posts and comments by one Reddit user (T3), from the Arctic Shift archive.
 
-    A failure returns an ERROR string naming every route, never an empty list.
+    A failure returns an ERROR string with the reason, never an empty list.
     """
     import reddit_arctic as ra
     try:
@@ -258,10 +258,10 @@ async def reddit_user_history(username: str, max_items: int = 100) -> str:
 
 @mcp.tool()
 async def reddit_subreddit_recent(subreddit: str, max_items: int = 60) -> str:
-    """Recent posts in a subreddit (T3). Arctic Shift, then PullPush, then RSS."""
+    """Recent posts in a subreddit (T3), from the Arctic Shift archive."""
     import reddit_arctic as ra
     try:
-        rows = await asyncio.to_thread(ra.recent_with_rss, subreddit, max_items=max_items)
+        rows = await asyncio.to_thread(ra.recent, subreddit, max_items=max_items)
     except ra.RedditFetchFailed as exc:
         return f"ERROR: {exc}"
     return json.dumps({"subreddit": subreddit, "posts": rows, "tier": "T3"}, ensure_ascii=False)[:60000]

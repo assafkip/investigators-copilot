@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """reddit-arctic.py -- keyless Reddit reads for /q-osint reddit.
 
-Routes, in order: Arctic Shift archive -> PullPush -> Reddit RSS. reddit.com
-JSON is NOT a route: it returns 403 from any datacenter IP.
+One source: the Arctic Shift archive, through the shared tool
+(plugins/kipi-core/reddit_arctic).
 
 Usage:
   reddit-arctic.py user <username>   [--max 100] [--case <case>] [--json]
@@ -14,7 +14,7 @@ investigations/<case>/investigation/evidence/raw-collections/<ts>-reddit-<kind>-
 as results.json + urls.tsv (feed urls.tsv to capture-evidence.sh --batch).
 Everything returned is T3 (automated tool output) until crosslinked.
 
-A failed read exits 1 with every route's error. It never prints an empty
+A failed read exits 1 with the reason. It never prints an empty
 result for a failure.
 """
 
@@ -61,7 +61,7 @@ def main() -> int:
             payload = ra.user_history(args.name, max_items=args.max)
             rows = payload["posts"] + payload["comments"]
         elif args.kind == "sub":
-            rows = ra.recent_with_rss(args.name, max_items=args.max)
+            rows = ra.recent(args.name, max_items=args.max)
             payload = {"subreddit": args.name, "posts": rows, "mirror": rows[0]["mirror"] if rows else "arctic"}
         else:
             link_id = ra.link_id_from_permalink(args.name)

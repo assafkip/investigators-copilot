@@ -11,7 +11,7 @@ MCP server for OSINT infrastructure lookups: DNS, WHOIS, and Wayback Machine.
 | `reverse_dns` | PTR record for an IP address |
 | `wayback_snapshots` | List archived snapshots of a URL |
 | `wayback_fetch` | Fetch content of a specific archived snapshot |
-| `reddit_user_history` | Posts + comments by a Reddit user (Arctic Shift, PullPush, RSS) |
+| `reddit_user_history` | Posts + comments by a Reddit user (Arctic Shift) |
 | `reddit_subreddit_recent` | Recent posts in a subreddit (same routes) |
 
 ## Setup and run
