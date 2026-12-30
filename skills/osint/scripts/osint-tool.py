@@ -24,6 +24,21 @@ from enrich import registry  # noqa: E402
 from enrich.base import EnrichmentError, NotConfiguredError  # noqa: E402
 
 
+MIN_TIMEOUT = 1
+MAX_TIMEOUT = 3600
+
+
+def _timeout_seconds(value: str) -> int:
+    try:
+        seconds = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("must be an integer number of seconds")
+    if not MIN_TIMEOUT <= seconds <= MAX_TIMEOUT:
+        raise argparse.ArgumentTypeError(
+            f"must be between {MIN_TIMEOUT} and {MAX_TIMEOUT} seconds (got {seconds})")
+    return seconds
+
+
 def _slug(text: str) -> str:
     return "".join(c if c.isalnum() or c in "-_." else "-" for c in text.lower())[:60]
 
@@ -63,7 +78,8 @@ def main() -> int:
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--case", default="")
     ap.add_argument("--save", action="store_true")
-    ap.add_argument("--timeout", type=int, default=60)
+    ap.add_argument("--timeout", type=_timeout_seconds, default=60,
+                    help=f"per-request timeout in seconds, {MIN_TIMEOUT}-{MAX_TIMEOUT} (default 60)")
     args = ap.parse_args()
 
     if args.list or not args.slug:
